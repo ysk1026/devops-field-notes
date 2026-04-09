@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>basecamp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f4f0;--bg2:#fff;--bg3:#eeecea;
+  --border:rgba(0,0,0,.08);--border2:rgba(0,0,0,.15);
+  --text:#1a1916;--text2:#6b6860;--text3:#a8a49e;
+  --accent:#c96442;--accent2:#fdf0ec;
+  --teal:#2d7d6f;--teal2:#e8f4f0;
+  --mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans KR',sans-serif;
+  --r:10px;
+}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.7;word-break:keep-all;overflow-wrap:break-word}
+
+/* layout */
+.shell{display:flex;min-height:100vh}
+.sidebar{position:fixed;top:0;left:0;width:210px;height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 0;z-index:100}
+.main{margin-left:210px;padding:44px 52px;flex:1;min-width:0;max-width:860px}
+
+/* sidebar */
+.logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.logo-id{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--accent)}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:2px;font-family:var(--mono)}
+.nav{flex:1;padding:0 10px}
+.nav-section{margin-bottom:18px}
+.nav-label{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--text3);text-transform:uppercase;padding:0 10px;margin-bottom:4px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;cursor:pointer;font-size:13px;color:var(--text2);font-family:var(--mono);border:none;background:transparent;width:100%;text-align:left;transition:all .12s}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--accent2);color:var(--accent);font-weight:500}
+.ndot{width:5px;height:5px;border-radius:50%;background:var(--border2);flex-shrink:0}
+.nav-item.active .ndot{background:var(--accent)}
+.sb-footer{padding:16px 20px 0;border-top:1px solid var(--border)}
+.status-pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--teal);padding:4px 10px;background:var(--teal2);border:1px solid rgba(45,125,111,.2);border-radius:20px}
+.sdot{width:5px;height:5px;border-radius:50%;background:var(--teal);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* pages */
+.page{display:none;animation:fi .18s ease}
+.page.active{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.ph{margin-bottom:36px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.pk{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--text3);text-transform:uppercase;margin-bottom:6px}
+.phead{font-family:var(--mono);font-size:22px;font-weight:500;color:var(--text);letter-spacing:-.02em}
+.phead span{color:var(--accent)}
+
+/* toast */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--teal);color:#fff;font-family:var(--mono);font-size:12px;padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:999}
+.toast.show{opacity:1}
+
+/* cards */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px}
+.mc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 18px}
+.ml{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--text3);text-transform:uppercase;margin-bottom:5px}
+.mv{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--text)}
+.mv .hi{color:var(--accent)}
+.gbox{background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--r);padding:18px 22px;margin-bottom:28px}
+.gk{font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:6px;letter-spacing:.1em}
+.stack-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-family:var(--mono);font-size:11px;padding:3px 10px;border:1px solid var(--border2);border-radius:4px;color:var(--text2);background:var(--bg2)}
+.tag.a{border-color:rgba(201,100,66,.35);color:var(--accent);background:var(--accent2)}
+.slabel{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--text3);text-transform:uppercase;margin-bottom:10px}
+
+/* timeline */
+.tl{position:relative;padding-left:26px}
+.tl::before{content:'';position:absolute;left:4px;top:8px;bottom:8px;width:1px;background:var(--border2)}
+.tli{position:relative;margin-bottom:28px}
+.tdot{position:absolute;left:-26px;top:6px;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--border2);background:var(--bg)}
+.tdot.done{background:var(--accent);border-color:var(--accent)}
+.tdot.cur{border-color:var(--teal);animation:blink 2s infinite}
+.tmeta{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.tsess{font-family:var(--mono);font-size:10px;color:var(--text3)}
+.badge{font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:4px;border:1px solid var(--border)}
+.badge.done{background:var(--accent2);color:var(--accent);border-color:rgba(201,100,66,.3)}
+.badge.cur{background:var(--teal2);color:var(--teal);border-color:rgba(45,125,111,.3)}
+.badge.next{background:var(--bg3);color:var(--text3)}
+.ttitle{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--text);margin-bottom:5px}
+.tdesc{font-size:13px;color:var(--text2);line-height:1.75;margin-bottom:8px}
+.ttags{display:flex;flex-wrap:wrap;gap:4px}
+.ttag{font-family:var(--mono);font-size:10px;padding:2px 8px;border:1px solid var(--border);border-radius:3px;color:var(--text3);background:var(--bg2)}
+
+/* system */
+.sg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:32px}
+.sc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px}
+.sch{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--text3);text-transform:uppercase;margin-bottom:8px}
+.sr{font-size:13px;color:var(--text);font-weight:500;margin-bottom:10px}
+.srl{list-style:none}
+.srl li{font-family:var(--mono);font-size:11px;color:var(--text2);padding:5px 0;border-bottom:1px solid var(--border);line-height:1.5}
+.srl li:last-child{border:none}
+.srl .k{color:var(--text3)}
+.cflow{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-bottom:32px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.cf{padding:18px 14px;border-right:1px solid var(--border)}
+.cf:last-child{border-right:none}
+.cfn{font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:6px}
+.cft{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--text);margin-bottom:5px}
+.cfd{font-size:11px;color:var(--text2);line-height:1.6}
+.rtbl{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:32px}
+.rtbl th{text-align:left;color:var(--text3);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:8px 14px;border-bottom:1px solid var(--border);font-weight:400}
+.rtbl td{padding:10px 14px;color:var(--text2);border-bottom:1px solid var(--border)}
+.rtbl td:first-child{color:var(--text)}
+.rtbl tr:last-child td{border:none}
+.spg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.spc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.spc.on{border-color:rgba(201,100,66,.4);background:var(--accent2)}
+.spn{font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:5px}
+.spname{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px}
+.spc.on .spname{color:var(--accent)}
+.spr{font-size:11px;color:var(--text2);line-height:1.5}
+
+/* skill box */
+.skill-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px 22px;margin-bottom:12px}
+.skill-ver{font-family:var(--mono);font-size:10px;color:var(--teal);background:var(--teal2);border:1px solid rgba(45,125,111,.3);border-radius:4px;padding:2px 8px;margin-bottom:8px;display:inline-block}
+.skill-title{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--text);margin-bottom:6px}
+.skill-desc{font-size:12px;color:var(--text2);line-height:1.7}
+.skill-files{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.skill-file{font-family:var(--mono);font-size:11px;padding:3px 10px;border:1px solid var(--border2);border-radius:4px;color:var(--text2)}
+
+/* cycles */
+.cyc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:12px;overflow:hidden}
+.cych{display:flex;align-items:center;gap:12px;padding:16px 20px;cursor:pointer;transition:background .12s}
+.cych:hover{background:var(--bg3)}
+.cycn{font-family:var(--mono);font-size:10px;color:var(--text3);width:22px;flex-shrink:0}
+.cycs{font-family:var(--mono);font-size:14px;font-weight:500;color:var(--text);flex:1}
+.cst{font-family:var(--mono);font-size:10px;padding:3px 10px;border-radius:4px}
+.cst.ip{background:var(--accent2);color:var(--accent);border:1px solid rgba(201,100,66,.3)}
+.cst.pl{background:var(--bg3);color:var(--text3);border:1px solid var(--border)}
+.cst.dn{background:var(--teal2);color:var(--teal);border:1px solid rgba(45,125,111,.3)}
+.chev{font-size:11px;color:var(--text3);transition:transform .2s}
+.cyc.open .chev{transform:rotate(180deg)}
+.cycb{display:none;padding:0 20px 20px;border-top:1px solid var(--border)}
+.cyc.open .cycb{display:block}
+.tree{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:14px 18px;margin:14px 0;font-family:var(--mono)}
+.trl{font-size:12px;line-height:2;color:var(--text2)}
+.trl .d{color:var(--teal)}
+.ocols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.ob{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:12px}
+.och{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--text3);text-transform:uppercase;margin-bottom:6px}
+.ot{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--text);margin-bottom:4px}
+.od{font-size:11px;color:var(--text2);line-height:1.65}
+.url-link{font-family:var(--mono);font-size:11px;color:var(--teal);text-decoration:none}
+.url-link:hover{text-decoration:underline}
+.bpl{list-style:none;margin-top:10px}
+.bpl li{font-size:12px;color:var(--text2);padding:7px 0;border-bottom:1px solid var(--border);display:flex;gap:10px}
+.bpl li:last-child{border:none}
+.ep{font-family:var(--mono);font-size:10px;color:var(--text3);min-width:26px;padding-top:1px}
+
+/* log */
+.le{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px 22px;margin-bottom:10px}
+.lm{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.ld{font-family:var(--mono);font-size:11px;color:var(--text3)}
+.lt{font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:3px;border:1px solid var(--border);color:var(--text3)}
+.ltitle{font-size:14px;font-weight:500;color:var(--text);margin-bottom:5px}
+.lbody{font-size:12px;color:var(--text2);line-height:1.75}
+.llnks{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+.llnk{font-family:var(--mono);font-size:11px;color:var(--teal);text-decoration:none}
+.llnk:hover{text-decoration:underline}
+.delbtn{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--text3);background:none;border:none;cursor:pointer;padding:2px 6px;border-radius:4px}
+.delbtn:hover{background:var(--bg3);color:var(--accent)}
+
+/* form */
+.form-wrap{background:var(--bg2);border:1px dashed var(--border2);border-radius:var(--r);padding:20px;margin-bottom:12px}
+.frow{margin-bottom:12px}
+.flabel{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
+.finput,.fta,.fsel{width:100%;font-family:var(--sans);font-size:13px;color:var(--text);background:var(--bg);border:1px solid var(--border2);border-radius:6px;padding:8px 12px;outline:none;transition:border .15s}
+.finput:focus,.fta:focus,.fsel:focus{border-color:var(--accent)}
+.fta{resize:vertical;min-height:68px;line-height:1.6}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.urlrow{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.urlpfx{font-family:var(--mono);font-size:11px;color:var(--text3);min-width:56px}
+.facts{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.btn-p{font-family:var(--mono);font-size:12px;background:var(--accent);color:#fff;border:none;border-radius:6px;padding:8px 18px;cursor:pointer;transition:opacity .15s}
+.btn-p:hover{opacity:.85}
+.btn-c{font-family:var(--mono);font-size:12px;background:var(--bg3);color:var(--text2);border:1px solid var(--border);border-radius:6px;padding:8px 14px;cursor:pointer}
+.add-trig{width:100%;background:var(--bg2);border:1px dashed var(--border2);border-radius:var(--r);padding:14px;font-family:var(--mono);font-size:12px;color:var(--text3);cursor:pointer;transition:all .15s;text-align:center}
+.add-trig:hover{border-color:var(--accent);color:var(--accent);background:var(--accent2)}
+.empty{text-align:center;padding:48px 0;color:var(--text3)}
+.ei{font-size:22px;margin-bottom:10px;opacity:.35}
+.et{font-family:var(--mono);font-size:12px}
+
+/* error banner */
+.err-banner{background:#fff0f0;border:1px solid rgba(200,0,0,.2);border-radius:var(--r);padding:14px 18px;font-family:var(--mono);font-size:12px;color:#c00;margin-bottom:20px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-id" id="sb-username">ysk1026</div>
+    <div class="logo-sub">/ basecamp</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">
+      <div class="nav-label">overview</div>
+      <button class="nav-item active" onclick="goto('overview',this)"><span class="ndot"></span>profile</button>
+      <button class="nav-item" onclick="goto('history',this)"><span class="ndot"></span>history</button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">system</div>
+      <button class="nav-item" onclick="goto('system',this)"><span class="ndot"></span>3ch method</button>
+      <button class="nav-item" onclick="goto('skill',this)"><span class="ndot"></span>content system</button>
+      <button class="nav-item" onclick="goto('cycles',this)"><span class="ndot"></span>cycles</button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">log</div>
+      <button class="nav-item" onclick="goto('log',this)"><span class="ndot"></span>publish log</button>
+    </div>
+  </nav>
+  <div class="sb-footer">
+    <div class="status-pill"><div class="sdot"></div>in progress</div>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<main class="main">
+
+<!-- OVERVIEW -->
+<div id="page-overview" class="page active">
+  <div class="ph"><div class="pk">// overview</div><div class="phead">platform engineer <span>transition</span></div></div>
+  <div id="overview-content"><div class="et" style="color:var(--text3);padding:20px 0;">loading...</div></div>
+</div>
+
+<!-- HISTORY -->
+<div id="page-history" class="page">
+  <div class="ph"><div class="pk">// history</div><div class="phead">what we <span>decided</span></div></div>
+  <div id="history-content"><div class="et" style="color:var(--text3);padding:20px 0;">loading...</div></div>
+</div>
+
+<!-- SYSTEM -->
+<div id="page-system" class="page">
+  <div class="ph"><div class="pk">// system</div><div class="phead">3 channel <span>method</span></div></div>
+  <div class="sg">
+    <div class="sc"><div class="sch">GitHub</div><div class="sr">증거 레이어</div><ul class="srl"><li><span class="k">역할 / </span>"이 사람 실제로 했다"</li><li><span class="k">언어 / </span>English</li><li><span class="k">포함 / </span>다이어그램 필수 + 수치</li><li><span class="k">구조 / </span>왜 + 결정 + 결과 + 링크</li></ul></div>
+    <div class="sc"><div class="sch">Blog (Velog)</div><div class="sr">스토리 레이어</div><ul class="srl"><li><span class="k">역할 / </span>"어떻게 생각하는 사람인가"</li><li><span class="k">언어 / </span>한국어 (구어체)</li><li><span class="k">포함 / </span>실제 에러 + 코드 + 결론 하나</li><li><span class="k">구조 / </span>배경 → 시도 → 결정 → 결론</li></ul></div>
+    <div class="sc"><div class="sch">LinkedIn</div><div class="sr">신호 레이어</div><ul class="srl"><li><span class="k">역할 / </span>"이 사람 활동 중이다"</li><li><span class="k">언어 / </span>한국어</li><li><span class="k">포함 / </span>훅 + 3줄 + 링크</li><li><span class="k">제한 / </span>150단어 이하</li></ul></div>
+  </div>
+  <span class="slabel">// cycle flow — 한 사이클 = 2~3주</span>
+  <div class="cflow">
+    <div class="cf"><div class="cfn">01</div><div class="cft">토픽 선택</div><div class="cfd">스택 우선순위에서 하나. 스코프 고정.</div></div>
+    <div class="cf"><div class="cfn">02</div><div class="cft">실습 & 삽질</div><div class="cfd">실제로 돌려봄. 에러·결정·수치 메모.</div></div>
+    <div class="cf"><div class="cfn">03</div><div class="cft">GitHub</div><div class="cfd">README + 다이어그램 + 수치.</div></div>
+    <div class="cf"><div class="cfn">04</div><div class="cft">Blog</div><div class="cfd">삽질 순서대로. 실물 포함. 결론 하나.</div></div>
+    <div class="cf"><div class="cfn">05</div><div class="cft">LinkedIn</div><div class="cfd">블로그 링크 + 핵심 한 줄. 5분.</div></div>
+  </div>
+  <span class="slabel">// 운영 리듬</span>
+  <table class="rtbl">
+    <thead><tr><th>timing</th><th>action</th><th>channel</th></tr></thead>
+    <tbody>
+      <tr><td>week 1~2</td><td>실습 + 삽질 기록</td><td>—</td></tr>
+      <tr><td>week 3 초</td><td>GitHub README + 다이어그램 완성</td><td>GitHub</td></tr>
+      <tr><td>week 3 중</td><td>블로그 1편 발행</td><td>Velog</td></tr>
+      <tr><td>week 3 말</td><td>LinkedIn 포스트</td><td>LinkedIn</td></tr>
+      <tr><td>월 1회</td><td>GitHub 프로필 README 업데이트</td><td>GitHub</td></tr>
+    </tbody>
+  </table>
+  <span class="slabel">// stack priority</span>
+  <div class="spg">
+    <div class="spc on"><div class="spn">01 · 진행 중</div><div class="spname">ArgoCD</div><div class="spr">GitOps 패턴 심화.</div></div>
+    <div class="spc"><div class="spn">02</div><div class="spname">Terraform</div><div class="spr">JD 최빈출. K8s IaC.</div></div>
+    <div class="spc"><div class="spn">03</div><div class="spname">Observability</div><div class="spr">Prometheus + Grafana + Loki.</div></div>
+    <div class="spc"><div class="spn">04</div><div class="spname">Istio</div><div class="spr">mTLS + 트래픽.</div></div>
+    <div class="spc"><div class="spn">05</div><div class="spname">Spark on K8s</div><div class="spr">Data Platform 타겟 시.</div></div>
+  </div>
+</div>
+
+<!-- CONTENT SYSTEM -->
+<div id="page-skill" class="page">
+  <div class="ph"><div class="pk">// content system</div><div class="phead">content generation <span>system</span></div></div>
+  <div class="skill-box">
+    <div class="skill-ver">v1</div>
+    <div class="skill-title">3-Channel Content Generator</div>
+    <div class="skill-desc">
+      작업 내용을 던지면 의도·맥락·핵심 메시지를 추출하고 GitHub README / Velog 블로그 / LinkedIn 포스트 3개를 자동 생성하는 시스템.<br><br>
+      <strong>Extraction Gate</strong>: 수치·결정 근거 없으면 멈추고 질문. AI 냄새 나는 글 방지.<br>
+      <strong>Quality Gate</strong>: 각 아웃풋 생성 후 자동 체크리스트 실행.
+    </div>
+    <div class="skill-files">
+      <span class="skill-file">SKILL.md</span>
+      <span class="skill-file">PROMPT.md</span>
+    </div>
+  </div>
+  <span class="slabel" style="margin-top:24px;">// extraction gate — 5 fields</span>
+  <table class="rtbl">
+    <thead><tr><th>field</th><th>설명</th><th>없으면</th></tr></thead>
+    <tbody>
+      <tr><td>[1] SITUATION</td><td>이 작업을 하게 된 구체적 상황</td><td>질문</td></tr>
+      <tr><td>[2] CONSTRAINT</td><td>바꿀 수 없었던 제약</td><td>질문</td></tr>
+      <tr><td>[3] DECISION</td><td>A 대신 B를 선택한 이유</td><td>질문</td></tr>
+      <tr><td>[4] EVIDENCE</td><td>수치 or before/after</td><td>질문 (절대 추측 금지)</td></tr>
+      <tr><td>[5] INSIGHT</td><td>해봐야만 아는 것</td><td>질문</td></tr>
+    </tbody>
+  </table>
+  <span class="slabel" style="margin-top:8px;">// 다듬을 것들 (backlog)</span>
+  <div class="mc" style="margin-bottom:8px;"><div class="ml">v1 → v2 예정</div><div style="font-size:12px;color:var(--text2);margin-top:4px;line-height:1.8;">구조도 포함 기준 세분화 · 토픽별 extraction 포인트 특화 · 실제 사이클 피드백 반영</div></div>
+</div>
+
+<!-- CYCLES -->
+<div id="page-cycles" class="page">
+  <div class="ph"><div class="pk">// cycles</div><div class="phead">project <span>cycles</span></div></div>
+  <div id="cycles-content"><div class="et" style="color:var(--text3);padding:20px 0;">loading...</div></div>
+</div>
+
+<!-- LOG -->
+<div id="page-log" class="page">
+  <div class="ph"><div class="pk">// log</div><div class="phead">publish <span>log</span></div></div>
+  <div id="log-list"></div>
+  <div id="add-form" class="form-wrap" style="display:none">
+    <div class="frow"><div class="flabel">제목</div><input class="finput" id="f-title" placeholder="예: ArgoCD App of Apps 삽질기"></div>
+    <div class="frow"><div class="flabel">내용 요약</div><textarea class="fta" id="f-body" placeholder="어떤 내용인지 한두 줄로."></textarea></div>
+    <div class="fg3">
+      <div><div class="flabel">날짜</div><input class="finput" id="f-date" type="date"></div>
+      <div><div class="flabel">타입</div><select class="fsel" id="f-type"><option>blog</option><option>github</option><option>linkedin</option><option>cycle-done</option></select></div>
+      <div><div class="flabel">사이클</div><input class="finput" id="f-cycle" placeholder="예: ArgoCD #1"></div>
+    </div>
+    <div class="frow">
+      <div class="flabel" style="margin-bottom:8px">링크</div>
+      <div class="urlrow"><span class="urlpfx">Velog</span><input class="finput" id="f-velog" placeholder="https://velog.io/@..."></div>
+      <div class="urlrow"><span class="urlpfx">GitHub</span><input class="finput" id="f-gh" placeholder="https://github.com/ysk1026/..."></div>
+      <div class="urlrow"><span class="urlpfx">LinkedIn</span><input class="finput" id="f-li" placeholder="https://linkedin.com/..."></div>
+    </div>
+    <div class="facts">
+      <button class="btn-c" onclick="hideForm()">취소</button>
+      <button class="btn-p" onclick="saveLog()">저장</button>
+    </div>
+  </div>
+  <button class="add-trig" id="add-trig" onclick="showForm()">+ 발행 기록 추가</button>
+</div>
+
+</main>
+</div>
+
+<script>
+const API = (path) => `/api/data/${path}`;
+
+async function load(path) {
+  const r = await fetch(API(path));
+  if (!r.ok) throw new Error(`failed to load ${path}`);
+  return r.json();
+}
+
+async function save(path, data) {
+  const r = await fetch(API(path), {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(data)
+  });
+  if (!r.ok) throw new Error(`failed to save ${path}`);
+  return r.json();
+}
+
+function toast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = isErr ? '#c00' : 'var(--teal)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function errBanner(msg) {
+  return `<div class="err-banner">서버 연결 필요: <code>python3 server.py</code> 실행 후 새로고침<br><small>${msg}</small></div>`;
+}
+
+// ── OVERVIEW ──
+async function renderOverview() {
+  const el = document.getElementById('overview-content');
+  try {
+    const p = await load('profile');
+    document.getElementById('sb-username').textContent = p.username;
+    const primary = p.stack.primary.map(s=>`<span class="tag a">${s}</span>`).join('');
+    const secondary = p.stack.secondary.map(s=>`<span class="tag">${s}</span>`).join('');
+    el.innerHTML = `
+      <div class="pgrid">
+        <div class="mc"><div class="ml">current role</div><div class="mv">${p.currentRole}</div></div>
+        <div class="mc"><div class="ml">target role</div><div class="mv"><span class="hi">${p.targetRole.split('/')[0].trim()}</span> /${p.targetRole.split('/')[1]}</div></div>
+        <div class="mc"><div class="ml">target market</div><div class="mv">${p.targetMarket}</div></div>
+        <div class="mc"><div class="ml">github</div><div class="mv"><span class="hi">${p.github}</span></div></div>
+        <div class="mc"><div class="ml">blog</div><div class="mv">${p.blog}</div></div>
+      </div>
+      <div class="gbox">
+        <div class="gk">// strategy</div>
+        <div style="font-size:14px;color:var(--text);line-height:1.85">${p.strategy}</div>
+      </div>
+      <span class="slabel">core stack</span>
+      <div class="stack-row">${primary}${secondary}</div>`;
+  } catch(e) {
+    el.innerHTML = errBanner(e.message);
+  }
+}
+
+// ── HISTORY ──
+async function renderHistory() {
+  const el = document.getElementById('history-content');
+  try {
+    const items = await load('history');
+    const statusMap = { done:'done', current:'cur', next:'next' };
+    const labelMap = { done:'완료', current:'진행 중', next:'예정' };
+    el.innerHTML = `<div class="tl">${items.map(h => `
+      <div class="tli">
+        <div class="tdot ${statusMap[h.status]||''}"></div>
+        <div class="tmeta">
+          <span class="tsess">${h.session}</span>
+          <span class="badge ${statusMap[h.status]||'next'}">${labelMap[h.status]||h.status}</span>
+        </div>
+        <div class="ttitle">${h.title}</div>
+        <div class="tdesc">${h.desc}</div>
+        <div class="ttags">${h.tags.map(t=>`<span class="ttag">${t}</span>`).join('')}</div>
+      </div>`).join('')}</div>`;
+  } catch(e) {
+    el.innerHTML = errBanner(e.message);
+  }
+}
+
+// ── CYCLES ──
+async function renderCycles() {
+  const el = document.getElementById('cycles-content');
+  try {
+    const cycles = await load('cycles');
+    const stMap = { 'in-progress':'ip', 'planned':'pl', 'done':'dn' };
+    const stLabel = { 'in-progress':'in progress', 'planned':'planned', 'done':'done' };
+    el.innerHTML = cycles.map((c,i) => {
+      const treeHtml = c.tree.length
+        ? c.tree.map(t => `<div class="trl">${t.endsWith('/') ? `├── <span class="d">${t}</span>` : `└── ${t}`}</div>`).join('')
+        : '<div class="trl" style="color:var(--text3)">실습 시작 후 구조 확정 예정</div>';
+      const blogHtml = c.blogPlan.length
+        ? `<ul class="bpl">${c.blogPlan.map((b,j)=>`<li><span class="ep">${j+1}편</span>${b}</li>`).join('')}</ul>`
+        : '<div style="font-size:12px;color:var(--text3);padding:8px 0">블로그 계획 미정</div>';
+      const outHtml = `
+        <div class="ocols">
+          <div class="ob"><div class="och">GitHub</div><div class="ot">README + 다이어그램</div>
+            <div class="od">${c.outputs.github ? `<a class="url-link" href="${c.outputs.github}" target="_blank">→ 링크</a>` : '미발행'}</div></div>
+          <div class="ob"><div class="och">Blog · Velog</div><div class="ot">블로그 시리즈</div>
+            <div class="od">${c.outputs.blog ? `<a class="url-link" href="${c.outputs.blog}" target="_blank">→ 링크</a>` : '미발행'}</div></div>
+          <div class="ob"><div class="och">LinkedIn</div><div class="ot">포스트</div>
+            <div class="od">${c.outputs.linkedin ? `<a class="url-link" href="${c.outputs.linkedin}" target="_blank">→ 링크</a>` : '미발행'}</div></div>
+        </div>`;
+      const skillVer = c.skillVersion ? `<span class="skill-ver" style="margin-left:8px">${c.skillVersion}</span>` : '';
+      return `
+        <div class="cyc ${c.status==='in-progress'?'open':''}" id="cyc${c.id}">
+          <div class="cych" onclick="tog('cyc${c.id}')">
+            <span class="cycn">0${c.id}</span>
+            <span class="cycs">${c.repo}</span>
+            ${skillVer}
+            <span class="cst ${stMap[c.status]||'pl'}">${stLabel[c.status]||c.status}</span>
+            <span class="chev">▼</span>
+          </div>
+          <div class="cycb">
+            <div class="tree">${treeHtml}</div>
+            <span class="slabel">// blog plan</span>
+            ${blogHtml}
+            <span class="slabel" style="margin-top:14px">// 3채널 출력물</span>
+            ${outHtml}
+          </div>
+        </div>`;
+    }).join('');
+  } catch(e) {
+    el.innerHTML = errBanner(e.message);
+  }
+}
+
+// ── LOG ──
+async function renderLog() {
+  const el = document.getElementById('log-list');
+  try {
+    const logs = await load('log');
+    if (!logs.length) {
+      el.innerHTML = `<div class="empty"><div class="ei">○</div><div class="et">아직 발행된 콘텐츠가 없습니다.<br>ArgoCD cycle #1 완주 후 첫 기록이 생깁니다.</div></div>`;
+      return;
+    }
+    el.innerHTML = logs.map((l,i) => {
+      const links = [];
+      if (l.velog) links.push(`<a class="llnk" href="${l.velog}" target="_blank">→ Velog</a>`);
+      if (l.gh)    links.push(`<a class="llnk" href="${l.gh}" target="_blank">→ GitHub</a>`);
+      if (l.li)    links.push(`<a class="llnk" href="${l.li}" target="_blank">→ LinkedIn</a>`);
+      return `
+        <div class="le">
+          <div class="lm">
+            <span class="ld">${l.date||''}</span>
+            <span class="lt">${l.type||'blog'}</span>
+            ${l.cycle?`<span class="lt" style="color:var(--teal);border-color:rgba(45,125,111,.3);background:var(--teal2)">${l.cycle}</span>`:''}
+            <button class="delbtn" onclick="delLog(${i})">삭제</button>
+          </div>
+          <div class="ltitle">${l.title}</div>
+          <div class="lbody">${l.body||''}</div>
+          ${links.length?`<div class="llnks">${links.join('')}</div>`:''}
+        </div>`;
+    }).join('');
+  } catch(e) {
+    el.innerHTML = errBanner(e.message);
+  }
+}
+
+function showForm() {
+  document.getElementById('add-form').style.display='block';
+  document.getElementById('add-trig').style.display='none';
+  document.getElementById('f-date').value=new Date().toISOString().split('T')[0];
+}
+function hideForm() {
+  document.getElementById('add-form').style.display='none';
+  document.getElementById('add-trig').style.display='block';
+  ['f-title','f-body','f-velog','f-gh','f-li','f-cycle'].forEach(id=>document.getElementById(id).value='');
+}
+async function saveLog() {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { alert('제목을 입력해주세요.'); return; }
+  try {
+    const logs = await load('log');
+    logs.unshift({
+      title, body:document.getElementById('f-body').value.trim(),
+      date:document.getElementById('f-date').value,
+      type:document.getElementById('f-type').value,
+      cycle:document.getElementById('f-cycle').value.trim(),
+      velog:document.getElementById('f-velog').value.trim(),
+      gh:document.getElementById('f-gh').value.trim(),
+      li:document.getElementById('f-li').value.trim()
+    });
+    await save('log', logs);
+    hideForm(); renderLog(); toast('저장됨');
+  } catch(e) { toast(e.message, true); }
+}
+async function delLog(i) {
+  if (!confirm('삭제할까요?')) return;
+  try {
+    const logs = await load('log');
+    logs.splice(i,1);
+    await save('log', logs);
+    renderLog(); toast('삭제됨');
+  } catch(e) { toast(e.message, true); }
+}
+
+// ── NAV ──
+function goto(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+  if (id==='history') renderHistory();
+  if (id==='cycles')  renderCycles();
+  if (id==='log')     renderLog();
+}
+function tog(id) { document.getElementById(id).classList.toggle('open'); }
+
+// ── INIT ──
+renderOverview();
+</script>
+</body>
+</html>

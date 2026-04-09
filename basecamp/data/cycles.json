@@ -1,0 +1,63 @@
+[
+  {
+    "id": 1,
+    "repo": "gitops-argocd-patterns",
+    "status": "in-progress",
+    "skillVersion": "v1",
+    "tree": [
+      "01-app-of-apps/",
+      "02-multi-env/",
+      "03-image-updater/",
+      "04-rollouts/",
+      "05-notifications/",
+      "README.md"
+    ],
+    "blogPlan": [
+      "1편 — App of Apps: 배포할 때마다 다른 팀 서비스가 영향받던 문제",
+      "2편 — multi-env 분리: overlay 전략, kustomize vs helm 결정",
+      "3편 — Image Updater: 자동 배포 루프 구성기",
+      "4편 — Argo Rollouts: canary weight 조정 실험"
+    ],
+    "outputs": {
+      "github": "",
+      "blog": "",
+      "linkedin": ""
+    }
+  },
+  {
+    "id": 2,
+    "repo": "terraform-k8s-infra",
+    "status": "planned",
+    "skillVersion": "",
+    "tree": [],
+    "blogPlan": [],
+    "outputs": { "github": "", "blog": "", "linkedin": "" }
+  },
+  {
+    "id": 3,
+    "repo": "observability-stack",
+    "status": "planned",
+    "skillVersion": "",
+    "tree": [],
+    "blogPlan": [],
+    "outputs": { "github": "", "blog": "", "linkedin": "" }
+  },
+  {
+    "id": 4,
+    "repo": "istio-service-mesh",
+    "status": "planned",
+    "skillVersion": "",
+    "tree": [],
+    "blogPlan": [],
+    "outputs": { "github": "", "blog": "", "linkedin": "" }
+  },
+  {
+    "id": 5,
+    "repo": "spark-on-k8s",
+    "status": "planned",
+    "skillVersion": "",
+    "tree": [],
+    "blogPlan": [],
+    "outputs": { "github": "", "blog": "", "linkedin": "" }
+  }
+]

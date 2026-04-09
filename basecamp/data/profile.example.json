@@ -1,0 +1,13 @@
+{
+  "username": "your-github-username",
+  "currentRole": "DevOps / Infra Engineer",
+  "targetRole": "Platform Engineer / DevOps Engineer",
+  "targetMarket": "domestic + global",
+  "github": "your-github-username",
+  "blog": "Velog",
+  "strategy": "Build a record of real engineering decisions, not just a list of tools used.",
+  "stack": {
+    "primary": ["Kubernetes", "ArgoCD", "Helm"],
+    "secondary": ["Terraform", "Prometheus", "Grafana", "Istio"]
+  }
+}

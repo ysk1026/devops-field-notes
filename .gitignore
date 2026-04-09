@@ -1,0 +1,16 @@
+# personal data — do not commit
+basecamp/data/profile.json
+basecamp/data/history.json
+basecamp/data/log.json
+
+# cycles.json is ok to commit (no personal info, just project status)
+# but exclude it too if you want to keep it private
+# basecamp/data/cycles.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/
+.idea/
